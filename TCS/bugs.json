@@ -1,0 +1,52 @@
+[
+    {
+        "id": "TCS-84314",
+        "project": "TCS iON",
+        "description": "The UI button is not working.",
+        "timestamp": "2026-02-13 13:32",
+        "priority_score": 0.9,
+        "assigned_to": "Amit Verma",
+        "employee_id": "TCS_001",
+        "analysis": "The UI button non-functionality strongly suggests a frontend issue, likely a JavaScript error preventing event handling, incorrect CSS interfering with clickability, or a React component state problem. Amit's UI fixing skills are essential."
+    },
+    {
+        "id": "TCS-61987",
+        "project": "TCS BaNCS (Core Banking)",
+        "description": "There is a problem in the deployment of this core banking project.",
+        "timestamp": "2026-02-13 13:38",
+        "priority_score": 0.95,
+        "assigned_to": "Vikram Singh",
+        "employee_id": "TCS_103",
+        "analysis": "Vikram's expertise in Oracle and Data Migration is crucial for diagnosing deployment issues in a core banking project, which often involves database setup and data integrity."
+    },
+    {
+        "id": "TCS-91755",
+        "project": "JLR",
+        "description": "The info judgment system of this car is not currently working. There is a problem in the circuit breaker.",
+        "timestamp": "2026-02-13 13:43",
+        "priority_score": 0.95,
+        "assigned_to": "Nazneen Sayyad",
+        "employee_id": "TCS_101",
+        "analysis": "Nazneen's expertise as an Embedded Engineer with skills in ECU, AutoSAR, and Infotainment makes her the best fit to diagnose and resolve a circuit breaker issue affecting the car's infotainment system."
+    },
+    {
+        "id": "TCS-94505",
+        "project": "TCS BaNCS",
+        "description": "This is an error into an SQL segment which is not giving the acknowledgement. The issue is not that critical, but fine, it can be solved after three days.",
+        "timestamp": "2026-02-13 13:44",
+        "priority_score": 0.4,
+        "assigned_to": "Vikram Singh",
+        "employee_id": "TCS_103",
+        "analysis": "Vikram Singh possesses strong SQL and Oracle skills, making him the most suitable candidate to address issues within an SQL segment."
+    },
+    {
+        "id": "TCS-54953",
+        "project": "TCS iON (Cloud Infra)",
+        "description": "Cloud deployment is not in the process. It's it's it's lagging.",
+        "timestamp": "2026-02-13 13:52",
+        "priority_score": 0.95,
+        "assigned_to": "Sneha Patil",
+        "employee_id": "TCS_104",
+        "analysis": "Sneha Patil's expertise in Firewall and Auth can help determine if network security policies or access controls are blocking the cloud deployment process."
+    }
+]

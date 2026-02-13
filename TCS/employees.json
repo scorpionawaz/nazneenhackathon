@@ -1,0 +1,6 @@
+[
+    {"id": "TCS_101", "name": "Nazneen Sayyad", "role": "Embedded Engineer", "skills": ["ECU", "AutoSAR", "Infotainment", "C++"]},
+    {"id": "TCS_102", "name": "Aditi Verma", "role": "Auto. Systems Architect", "skills": ["CAN Bus", "Infotainment", "Embedded C", "Automotive"]},
+    {"id": "TCS_103", "name": "Vikram Singh", "role": "Data Engineer", "skills": ["SQL", "Oracle", "Data Migration"]},
+    {"id": "TCS_104", "name": "Sneha Patil", "role": "Security Analyst", "skills": ["Firewall", "Auth", "Cybersecurity"]}
+]

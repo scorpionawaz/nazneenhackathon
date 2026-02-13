@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TCS Intelligent Triage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-building"></i> TCS <span style="font-weight:300; opacity:0.8;">GenAI</span>
+        </div>
+        
+        <div class="nav-item active" onclick="switchTab('dashboard', this)">
+            <i class="fa-solid fa-grid-2"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="switchTab('employees', this)">
+            <i class="fa-solid fa-users"></i> Consultants ({{ stats.employees }})
+        </div>
+        <div class="nav-item" onclick="switchTab('reports', this)">
+            <i class="fa-solid fa-chart-pie"></i> Analytics & Reports
+        </div>
+    </div>
+
+    <div class="main">
+        
+        <div class="header">
+            <h1 id="page-title">Operational Dashboard</h1>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: #6b7280;">System Status</div>
+                <div style="font-size: 14px; color: #10b981; font-weight: 600;">● Online</div>
+            </div>
+        </div>
+
+        <div id="dashboard-view">
+            <div class="stats-grid">
+                <div class="card blue-top">
+                    <h3>Total Tickets</h3>
+                    <div class="number">{{ stats.tickets }}</div>
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <div class="card red-top">
+                    <h3>Critical Issues</h3>
+                    <div class="number" style="color: #e4002b;">{{ stats.critical }}</div>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="card green-top">
+                    <h3>Active Consultants</h3>
+                    <div class="number">{{ stats.employees }}</div>
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="card orange-top">
+                    <h3>Auto / InfoTech Leads</h3>
+                    <div class="number">{{ stats.auto_experts }}</div>
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+            </div>
+
+            <div class="dashboard-layout">
+                <div class="form-box">
+                    <h3 style="margin-top:0; color:#004687;">Raise Incident</h3>
+                    <label>Client Project</label>
+                    <select id="projectSelect">
+                        <option value="Tata Motors (Infotainment)">Tata Motors (ConnectNext)</option>
+                        <option value="JLR (EV Battery Systems)">JLR (EV Battery Systems)</option>
+                        <option value="TCS BaNCS (Core Banking)">TCS BaNCS (Core Banking)</option>
+                        <option value="TCS iON (Cloud Infra)">TCS iON (Cloud Infra)</option>
+                    </select>
+                    <label>Incident Description</label>
+                    <textarea id="bugDesc" placeholder="Paste error logs or describe system failure..."></textarea>
+                    <button onclick="submitBug()" id="analyzeBtn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze & Assign
+                    </button>
+                </div>
+
+                <div class="table-box">
+                    <div class="table-header">
+                        <h3>Recent Assignments</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Project</th>
+                                <th>Priority</th>
+                                <th>Assigned Expert</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bug in bugs[:5] %}
+                            <tr>
+                                <td style="font-family: monospace; font-weight: 600; color: #004687;">{{ bug.id }}</td>
+                                <td>{{ bug.project }}</td>
+                                <td>
+                                    <span class="badge" style="background-color: 
+                                        {% if bug.priority_score > 0.8 %}#e4002b
+                                        {% elif bug.priority_score > 0.5 %}#f59e0b
+                                        {% else %}#10b981{% endif %};">
+                                        {{ bug.priority_score }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>{{ bug.assigned_to }}</strong>
+                                </td>
+                                <td>
+                                    <button class="btn-small" onclick="openModal('{{ bug.id }}')">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="employees-view" class="hidden">
+            <div class="emp-grid">
+                {% for emp in employees %}
+                <div class="emp-card">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4>{{ emp.name }}</h4>
+                        <i class="fa-solid fa-id-badge" style="color:#e5e7eb;"></i>
+                    </div>
+                    <span class="emp-role">{{ emp.role }}</span>
+                    <span class="emp-id">Employee ID: {{ emp.id }}</span>
+                    <div style="margin-top: 10px;">
+                        {% for skill in emp.skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="reports-view" class="hidden">
+            <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin:0;">Project Health Analytics</h3>
+                <button onclick="downloadCSV()" class="download-btn"><i class="fa-solid fa-download"></i> Download CSV</button>
+            </div>
+
+            <div class="report-grid">
+                <div class="report-card">
+                    <h4 style="margin-top:0;">Incidents by Project</h4>
+                    <div id="project-bars"></div>
+                </div>
+                <div class="report-card">
+                    <h4 style="margin-top:0;">Risk Analysis</h4>
+                    <div style="display: flex; gap: 20px; align-items: center; justify-content: center; height: 150px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 30px; font-weight: bold; color: #e4002b;">{{ stats.critical }}</div>
+                            <div style="font-size: 12px; color: #666;">Critical</div>
+                        </div>
+                        <div style="width: 1px; height: 50px; background: #ddd;"></div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 30px; font-weight: bold; color: #004687;">{{ stats.tickets }}</div>
+                            <div style="font-size: 12px; color: #666;">Total Logged</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-box" style="margin-top: 25px;">
+                <div class="table-header">
+                    <h3>Full Incident Log</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Project</th>
+                            <th>Assigned To</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bug in bugs %}
+                        <tr>
+                            <td style="font-family: monospace;">{{ bug.id }}</td>
+                            <td>{{ bug.project }}</td>
+                            <td>{{ bug.assigned_to }}</td>
+                            <td>{{ bug.priority_score }}</td>
+                            <td>
+                                <button class="btn-small" onclick="openModal('{{ bug.id }}')">
+                                    <i class="fa-solid fa-file-lines"></i> Details
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="ticketModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Ticket Details <span id="m_id" style="color:#004687; font-family:monospace; margin-left:10px;"></span></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-label">Project Domain</div>
+                <div class="detail-content" id="m_project" style="font-weight:600;"></div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Full Bug Description</div>
+                <div class="detail-content" id="m_desc" style="max-height:100px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">AI Analysis & Reason for Assignment</div>
+                <div class="detail-content ai-analysis-box" id="m_analysis"></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div class="detail-row">
+                    <div class="detail-label">Assigned Expert</div>
+                    <div class="detail-content" id="m_expert"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Priority Score</div>
+                    <div class="detail-content" id="m_score" style="font-weight:bold;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pass Python data to JS
+        const allBugs = {{ bugs | tojson }};
+
+        function switchTab(tabId, element) {
+            ['dashboard', 'employees', 'reports'].forEach(id => document.getElementById(id + '-view').classList.add('hidden'));
+            document.getElementById(tabId + '-view').classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            if(tabId === 'reports') renderReports();
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal(ticketId) {
+            // Find bug data from the JSON array
+            const bug = allBugs.find(b => b.id === ticketId);
+            if(!bug) return;
+
+            document.getElementById('m_id').innerText = bug.id;
+            document.getElementById('m_project').innerText = bug.project;
+            document.getElementById('m_desc').innerText = bug.description;
+            document.getElementById('m_analysis').innerText = bug.analysis || "No analysis provided.";
+            document.getElementById('m_expert').innerText = `${bug.assigned_to} (${bug.employee_id})`;
+            document.getElementById('m_score').innerText = bug.priority_score;
+
+            // Color code the priority in modal
+            const scoreEl = document.getElementById('m_score');
+            if(bug.priority_score > 0.8) scoreEl.style.color = '#e4002b';
+            else if(bug.priority_score > 0.5) scoreEl.style.color = '#f59e0b';
+            else scoreEl.style.color = '#10b981';
+
+            document.getElementById('ticketModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('ticketModal').classList.remove('active');
+        }
+
+        // Close when clicking outside
+        document.getElementById('ticketModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // --- EXISTING LOGIC ---
+        function renderReports() {
+            const counts = {};
+            const container = document.getElementById('project-bars');
+            container.innerHTML = '';
+            
+            if(allBugs.length === 0) {
+                container.innerHTML = '<p style="color:#999; font-size:13px;">No data available yet.</p>';
+                return;
+            }
+
+            allBugs.forEach(b => counts[b.project] = (counts[b.project] || 0) + 1);
+
+            for (const [proj, count] of Object.entries(counts)) {
+                const pct = (count / allBugs.length) * 100;
+                container.innerHTML += `
+                    <div style="margin-bottom:15px;">
+                        <div class="bar-label"><span>${proj}</span><span>${count}</span></div>
+                        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%; background:#004687;"></div></div>
+                    </div>`;
+            }
+        }
+
+        function downloadCSV() {
+            let csv = "ID,Project,Description,Priority,Assigned To,Analysis\n";
+            allBugs.forEach(row => {
+                const cleanDesc = row.description.replace(/,/g, " ").replace(/\n/g, " ");
+                const cleanAnalysis = (row.analysis || "").replace(/,/g, " ");
+                csv += `${row.id},${row.project},${cleanDesc},${row.priority_score},${row.assigned_to},${cleanAnalysis}\n`;
+            });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+            link.download = 'TCS_Bug_Report.csv';
+            link.click();
+        }
+
+        async function submitBug() {
+            const btn = document.getElementById('analyzeBtn');
+            const project = document.getElementById('projectSelect').value;
+            const desc = document.getElementById('bugDesc').value;
+
+            if(!desc) return alert("Please enter a description!");
+
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/create_bug', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ project: project, description: desc })
+                });
+                if(res.ok) window.location.reload();
+                else {
+                    const data = await res.json();
+                    alert("Error: " + (data.error || "Unknown"));
+                }
+            } catch (err) { alert("Network Error: " + err); } 
+            finally { btn.disabled = false; }
+        }
+    </script>
+</body>
+</html>
